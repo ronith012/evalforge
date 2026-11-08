@@ -109,8 +109,11 @@ Known gaps are listed in [`CHANGELOG.md`](CHANGELOG.md) and in the milestone rec
 
 ## Name
 
-"EvalForge" is a provisional name. The name `evalforge` is already used on PyPI, so this project cannot be published
-under it yet. See [`docs/TOOLING_VERIFICATION.md`](docs/TOOLING_VERIFICATION.md).
+The project is **EvalForge**. The planned distribution name is **`regressionforge`** (proposed 2026-11-08). The name is
+free on PyPI at the time of the check, but the trademark and index checks are not complete, so nothing is published yet.
+The import name and the `evalforge` command stay the same. The name `evalforge` is already used on PyPI, which is why
+the distribution name changed. See [`docs/TOOLING_VERIFICATION.md`](docs/TOOLING_VERIFICATION.md) and
+[`OPEN_DECISIONS.md`](OPEN_DECISIONS.md) (OD-10).
 
 ## Development
 

@@ -148,3 +148,13 @@ decisions, the alternatives are the ones the owner did not choose.
 | OD-30 | Store the full platform string | Identifying, little benefit | Less performance-comparison detail |
 | OD-31 | Do not require sign-off; contributor licence agreement | DCO is a lightweight, widely used sign-off | Mechanism still to be decided (§4) |
 | OD-32 | Manual maintainer review of sign-offs only | An automated check is required by OD-31, so manual review alone does not satisfy it. Tool choice open. | Consistent enforcement across contributors; reduces reviewer load |
+
+## 7. Decision proposed 2026-11-08: distribution name (OD-10)
+
+- **Proposed distribution name:** `regressionforge`, chosen by the owner from the candidates offered on 2026-11-08.
+- **Import name and command:** unchanged (`evalforge`). Only the package metadata name changed.
+- **Checked:** the PyPI JSON index returned 404 for `regressionforge` on 2026-11-08, so no package currently uses it.
+- **Not checked:** trademark search, other package indexes, and any use of the name by other projects. These are gate G-2
+  and are still required. Publication stays blocked until they are recorded.
+- **Status:** proposed; the owner's confirmation of the trademark step is still needed.
+

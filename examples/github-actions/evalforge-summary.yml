@@ -23,7 +23,7 @@ jobs:
         with:
           version: "0.13.6"
       - name: Install EvalForge from a pinned source
-        run: uv tool install --from "evalforge @ git+https://github.com/OWNER/REPO@COMMIT_SHA" evalforge
+        run: uv tool install --from "regressionforge @ git+https://github.com/OWNER/REPO@COMMIT_SHA" evalforge
       - name: Run the configured evaluation
         run: evalforge run --config evalforge.toml --format json --fail-on error > run.json
       - name: Keep summaries only

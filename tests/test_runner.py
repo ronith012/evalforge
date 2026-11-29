@@ -197,8 +197,9 @@ def test_interruption_with_grace_completion_records_the_case_and_aborts(
     seen = _interrupt_on_second_wait(monkeypatch, grace_finishes=True)
     outcome = run_cases(dataset(), echo_target(), (EXACT,), RunOptions(grace_seconds=5.0))
     assert outcome.status is RunStatus.ABORTED
-    assert [item.case_id for item in outcome.cases] == ["c1", "c2"]
+    assert [item.case_id for item in outcome.cases] == ["c1", "c2", "c3", "c4", "c5"]
     assert outcome.not_executed == 3
+    assert [item.status_reason for item in outcome.cases[2:]] == ["NOT_EXECUTED"] * 3
     assert seen[2] == 5.0  # the grace wait used the configured grace period
 
 
@@ -208,8 +209,9 @@ def test_interruption_without_grace_completion_drops_the_case(
     _interrupt_on_second_wait(monkeypatch, grace_finishes=False)
     outcome = run_cases(dataset(), echo_target(), (EXACT,))
     assert outcome.status is RunStatus.ABORTED
-    assert [item.case_id for item in outcome.cases] == ["c1"]
+    assert [item.case_id for item in outcome.cases] == ["c1", "c2", "c3", "c4", "c5"]
     assert outcome.not_executed == 4
+    assert outcome.cases[1].status_reason == "NOT_EXECUTED"
 
 
 # Engine faults (TRD-104) ----------------------------------------------------------------
@@ -234,8 +236,9 @@ def test_unexpected_engine_fault_is_recorded_and_the_run_fails(
     assert outcome.error is not None
     assert outcome.error.type_name == "RuntimeError"
     assert outcome.error.message == "unexpected RuntimeError; no further detail is recorded"
-    assert len(outcome.cases) == 1
+    assert len(outcome.cases) == 5
     assert outcome.not_executed == 4
+    assert outcome.cases[1].status_reason == "NOT_EXECUTED"
 
 
 # Selection (decision D-6) ---------------------------------------------------------------

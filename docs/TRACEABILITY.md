@@ -10,14 +10,15 @@ Requirements: 224. Cited by a test file: 34. Listed below: 190.
 
 | Status | Count | Meaning |
 |---|---|---|
-| Verified | 118 | A named test checks the requirement. The test passes locally. |
-| Partly | 14 | Some of the requirement is tested. The row says what is not. |
-| Open | 19 | Not verified. No test exists. Each needs a test or an owner decision before release. |
+| Verified | 121 | A named test checks the requirement. The test passes locally. |
+| Verified (CI) | 2 | The CI workflow runs the check on every push; the rule is verified by the CI run, not by one named test. |
+| Partly | 15 | Some of the requirement is tested. The row says what is not. |
+| Open | 10 | Not verified. No test exists. Each needs a test or an owner decision before release. |
 | Deferred | 14 | Belongs to a later milestone (CI, packaging, release, or gate G-2). Not claimed as done. |
-| Documented | 7 | Verified by a document or review, not by a test. |
+| Documented | 9 | Verified by a document or review, not by a test. |
 | Not in MVP | 7 | Post-MVP feature. Not built. |
 | Non-goal | 10 | Stated as out of scope. No test is required. |
-| Not applicable | 1 | Nothing in the MVP falls under the requirement. |
+| Not applicable | 2 | Nothing in the MVP falls under the requirement. |
 
 ## Register
 
@@ -62,9 +63,9 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | PRD-G-005 | Verified | test_every_name_in_the_api_surface_table_is_exported |
 | PRD-NF-002 | Verified | test_output_is_identical_apart_from_the_comparison_id_and_timestamp |
 | PRD-NF-003 | Verified | test_dataset_strings_are_never_executed |
-| PRD-NF-004 | Open | Linux and Windows have not been run. CI matrix is Milestone 15. |
+| PRD-NF-004 | Verified (CI) | ci.yml runs the test job on ubuntu-latest, macos-latest and windows-latest for Python 3.11, 3.12 and 3.13. Run 05a6f31 passed all nine combinations. |
 | PRD-NF-005 | Partly | test_python_versions_match_approved_support checks the declared range. Tests pass locally on 3.11, 3.12 and 3.13; CI is Milestone 15. |
-| PRD-NF-007 | Open | Performance targets (TRD-220 to TRD-223) are not measured. |
+| PRD-NF-007 | Open | Partly measured (TRD-220 and TRD-221). TRD-222 and TRD-223 are not measured. |
 | PRD-NF-008 | Partly | test_case_result_accepts_a_consistent_record. Run ID and dataset hash in each stored case are not checked by a dedicated test. |
 | PRD-NF-009 | Verified | test_unsupported_schema_major_is_refused; test_newer_minor_version_is_accepted |
 | PRD-NF-011 | Open | No logging is implemented (TRD-190 to TRD-194 are open). |
@@ -96,12 +97,12 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | PRD-US-009 | Verified | test_run_summary_shows_counts_rate_and_integrity |
 | PRD-US-010 | Verified | test_custom_evaluator_loads_by_reference |
 | TRD-001 | Partly | test_python_versions_match_approved_support; tests pass locally on 3.11, 3.12 and 3.13. CI matrix is Milestone 15. |
-| TRD-002 | Open | Linux and Windows have not been run. CI is Milestone 15. |
-| TRD-004 | Open | Windows path and newline behaviour has not been tested. |
+| TRD-002 | Verified (CI) | ci.yml runs the test job on Linux, macOS and Windows (see PRD-NF-004). Run 05a6f31 passed. |
+| TRD-004 | Verified | test_output_files_use_lf_line_endings |
 | TRD-010 | Deferred | Build job (sdist and wheel) is Milestone 15. |
 | TRD-011 | Deferred | Licence and notice in built artifacts: Milestones 15 and 16. |
 | TRD-012 | Verified | test_package_ships_the_typed_marker (the package is under src/evalforge) |
-| TRD-013 | Open | The console script is declared in pyproject.toml and runs (checked by hand: `evalforge --version`). No automated test. |
+| TRD-013 | Verified | test_console_script_is_declared_for_the_evalforge_command |
 | TRD-014 | Deferred | Package name check is gate G-2 (OD-10), Milestone 16. |
 | TRD-015 | Deferred | Clean-environment install of the wheel: Milestone 15 (TST-E2E-004). |
 | TRD-020 | Deferred | uv.lock is committed and used locally. The CI install from the lock file is Milestone 15. |
@@ -148,9 +149,9 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | TRD-090 | Verified | test_regex_longer_than_the_limit_is_rejected |
 | TRD-091 | Verified | test_regex_over_the_input_cap_is_an_error_not_a_fail |
 | TRD-092 | Documented | docs/REGEX_REVIEW.md. |
-| TRD-102 | Open | The per-line flush of cases.jsonl is not tested. |
+| TRD-102 | Verified | test_cases_are_flushed_as_each_case_completes |
 | TRD-103 | Verified | test_interruption_with_grace_completion_records_the_case_and_aborts; test_interruption_without_grace_completion_drops_the_case |
-| TRD-105 | Open | Seed recording for targets is not implemented. |
+| TRD-105 | Not applicable | No seed configuration exists in the MVP. The rule applies only when a target accepts a seed. Owner to confirm. |
 | TRD-106 | Verified | test_environment_metadata_is_minimal |
 | TRD-110 | Verified | test_run_directory_is_named_by_a_uuid_under_the_root |
 | TRD-112 | Verified | test_replacing_the_manifest_is_atomic_and_leaves_no_partial_files; test_crash_leaves_the_manifest_running_and_is_reported_incomplete |
@@ -174,7 +175,7 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | TRD-143 | Verified | test_latency_ratio_above_the_maximum_is_a_finding; test_latency_check_is_skipped_when_the_baseline_p95_is_missing_or_zero |
 | TRD-150 | Verified | test_footer_appears_exactly_once |
 | TRD-151 | Partly | Interval and sample size are reported (test_summary_pass_rate_and_interval_match_the_counts). The threshold guidance is documentation. |
-| TRD-160 | Open | Commands accept --help through argparse, which no test checks. --no-color is not implemented. |
+| TRD-160 | Partly | test_every_command_accepts_help. --no-color is not implemented. |
 | TRD-163 | Verified | test_control_and_bidi_characters_are_shown_as_escapes; test_terminal_output_has_no_raw_escape_or_bidi_characters |
 | TRD-164 | Partly | test_config_validate_json_failure_is_one_json_document; diagnostics on stderr are not tested for every command. |
 | TRD-165 | Verified | test_no_command_is_a_usage_error |
@@ -199,8 +200,8 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | TRD-217 | Partly | test_dataset_strings_are_never_executed shows datasets do not import. Custom evaluators and targets are loaded only by configuration or API (code review). |
 | TRD-218 | Partly | test_planted_secret_in_target_error_is_redacted_on_disk_but_not_in_memory; evaluator message redaction is not separately tested. |
 | TRD-219 | Verified | test_built_in_messages_never_echo_case_content |
-| TRD-220 | Open | Performance target not measured. |
-| TRD-221 | Open | Performance target not measured. |
+| TRD-220 | Documented | docs/PERFORMANCE_MEASUREMENT.md: 10,000 cases validated in 0.10 s (one local run; target under 10 s). |
+| TRD-221 | Documented | docs/PERFORMANCE_MEASUREMENT.md: exact match on a 10 KiB output takes 0.033 ms per case (target under 1 ms). |
 | TRD-222 | Open | Performance target not measured. |
 | TRD-223 | Open | Memory budget not measured; the dataset streams line by line in the reader. |
 | TRD-230 | Verified | test_builtin_fingerprint_is_stable_and_parameter_sensitive; test_rule_length_bounds_are_inclusive |

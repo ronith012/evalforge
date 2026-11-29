@@ -33,7 +33,7 @@ is not done.
 - [ ] No copied code from other projects without attribution and licence compatibility review. (Research used documentation only; RESEARCH_NOTES §1.)
 
 ## 3. Dependency and licence review (TRD-022)
-- [ ] Gate G-1 completed before installing dependencies: Hatchling and uv versions, licences, maintenance status, and check dates recorded (OPEN_DECISIONS §3). **Not yet run.**
+- [x] Gate G-1 completed before installing dependencies: Hatchling and uv versions, licences, maintenance status, and check dates recorded (OPEN_DECISIONS §3). Evidence: docs/TOOLING_VERIFICATION.md.
 
 - [ ] Lock file committed; resolved versions recorded in the release record.
 - [ ] Each runtime dependency's licence reviewed and recorded (expected to be permissive; verify).

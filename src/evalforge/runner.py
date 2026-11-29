@@ -125,6 +125,22 @@ def _not_run(run_id: str, case: Case) -> CaseResult:
     )
 
 
+def _not_executed(run_id: str, case: Case) -> CaseResult:
+    """A case the run stopped before reaching (TRD-103): skipped, with a recorded reason."""
+    target = TargetResult(status="NOT_RUN", error_code="NOT_EXECUTED", error=None, duration_ms=0.0)
+    return CaseResult(
+        run_id=run_id,
+        case_id=case.id,
+        case_sha256=case.case_sha256(),
+        status=Status.SKIPPED,
+        status_reason="NOT_EXECUTED",
+        target=target,
+        evaluators=(),
+        input=case.input,
+        expected=case.expected,
+    )
+
+
 def _timed_out(duration_ms: float) -> TargetInvocation:
     result = TargetResult(
         status="ERROR",
@@ -277,12 +293,17 @@ def run_cases(
             )
             break
 
+    # After an interruption or an engine fault, every remaining case is recorded (TRD-103).
+    for case in cases[len(results) :]:
+        results.append(
+            _not_run(run_id, case) if not _selected(case, opts) else _not_executed(run_id, case)
+        )
     threads_alive = sum(1 for worker in timed_out if worker.thread.is_alive())
     return RunOutcome(
         run_id=run_id,
         status=status,
         cases=tuple(results),
-        not_executed=len(cases) - len(results),
+        not_executed=sum(1 for item in results if item.status_reason == "NOT_EXECUTED"),
         threads_possibly_running=threads_alive,
         error=error,
     )

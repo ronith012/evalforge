@@ -50,3 +50,9 @@ Status: **Complete locally. Awaiting owner approval.** Date: 2026-10-30. Not com
 
 Approve Milestone 14. Decide the TST-DOC-007 section reference (§2 is the source of hashes) and whether the
 traceability register's Open rows (see `docs/TRACEABILITY.md`) must close before release.
+
+## Update 2026-11-29: open items closed
+
+- **TST-E2E-003** (example workflow commands run in CI): done. The `example-workflow` job in `.github/workflows/ci.yml` runs the same `evalforge run` and summary-copy commands against the synthetic quick start, and checks that no case file is uploaded. The example's install step uses a git URL, so the CI job installs from the checkout instead.
+- **TST-DOC-006** (every reason code named by a behaviour test): done. `test_every_reason_code_is_named_by_a_behaviour_test`. `TARGET_CRASHED` is reserved for post-MVP isolation and is listed as reserved.
+- **Defect found while doing TST-DOC-006:** `NOT_EXECUTED` was registered but never produced. TRD-103 requires the cases left after an interruption or engine fault to be recorded with it. The runner now records them, and an unrun target carries `NOT_EXECUTED` as its `error_code`. DATA_MODELS §7 and §9.1 are updated.

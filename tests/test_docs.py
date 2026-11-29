@@ -136,3 +136,26 @@ def _make_run_manifest(root: Path) -> Path:
     )
     assert run.path is not None
     return run.path / "manifest.json"
+
+
+# TST-DOC-006: every registered reason code is named by a behaviour test ------------------------
+
+# Reserved codes are registered but not produced in the MVP. TARGET_CRASHED is reserved for the
+# post-MVP process-isolation work (errors.py, PROCESS_ISOLATION_REASSESSMENT).
+RESERVED_REASON_CODES: Final[frozenset[str]] = frozenset({"TARGET_CRASHED"})
+
+
+def test_every_reason_code_is_named_by_a_behaviour_test() -> None:  # TST-DOC-006
+    from evalforge.errors import REASON_CODES
+
+    behaviour_tests = "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in (REPO / "tests").glob("test_*.py")
+        if path.name != "test_errors.py"
+    )
+    unnamed = sorted(
+        code
+        for code in REASON_CODES
+        if code not in RESERVED_REASON_CODES and code not in behaviour_tests
+    )
+    assert unnamed == []

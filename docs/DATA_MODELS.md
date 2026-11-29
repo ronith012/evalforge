@@ -269,7 +269,7 @@ Rules for `status` (added with decision D-11):
 
 - `OK`: no `error_code` and no `error`.
 - `ERROR`: `error_code` is one of `TARGET_EXCEPTION`, `TARGET_TIMEOUT`, `TARGET_OUTPUT_INVALID`, or `TARGET_CRASHED`.
-- `NOT_RUN`: no `error_code`, no `error`, and `duration_ms` of zero. The case has no evaluator results. Its case status is `SKIPPED` with reason `USER_FILTER` (DATA_MODELS §9.1).
+- `NOT_RUN`: no `error`, and `duration_ms` of zero. The case has no evaluator results. `error_code` is null for a case excluded by selection, whose case status is `SKIPPED` with reason `USER_FILTER` (DATA_MODELS §9.1). `error_code` is `NOT_EXECUTED` for a case the run stopped before reaching (TRD-103); its case status is `SKIPPED` with reason `NOT_EXECUTED`.
 
 Example (FAIL):
 

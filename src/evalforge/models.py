@@ -204,7 +204,12 @@ class TargetResult:
             raise ValidationError("must be a non-negative finite number", field_name="duration_ms")
         if self.status == "NOT_RUN":
             # Decision D-6: the target was never called (case excluded by selection).
-            if self.error_code is not None or self.error is not None or self.duration_ms != 0.0:
+            # TRD-103: a case the run stopped before reaching carries error_code NOT_EXECUTED.
+            if self.error_code not in (None, "NOT_EXECUTED"):
+                raise ValidationError(
+                    "NOT_RUN error_code must be null or NOT_EXECUTED", field_name="error_code"
+                )
+            if self.error is not None or self.duration_ms != 0.0:
                 raise ValidationError(
                     "NOT_RUN results carry no error and no duration", field_name="status"
                 )
@@ -319,7 +324,10 @@ def aggregate_case_status(
     7. Otherwise: PASS.
     """
     if target.status == "NOT_RUN":
-        return Status.SKIPPED, "USER_FILTER"
+        return (
+            Status.SKIPPED,
+            "NOT_EXECUTED" if target.error_code == "NOT_EXECUTED" else "USER_FILTER",
+        )
     if target.status == "ERROR":
         return Status.ERROR, target.error_code
     if not evaluators:

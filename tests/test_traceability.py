@@ -16,6 +16,7 @@ REPO: Final = Path(__file__).resolve().parent.parent
 STATUSES: Final = frozenset(
     {
         "Verified",
+        "Verified (CI)",
         "Partly",
         "Open",
         "Deferred",
@@ -25,7 +26,7 @@ STATUSES: Final = frozenset(
         "Not applicable",
     }
 )
-ROW: Final = re.compile(r"^\| ((?:PRD-[A-Z]+|TRD)-\d+) \| ([A-Za-z -]+?) \| (.*) \|$", re.M)
+ROW: Final = re.compile(r"^\| ((?:PRD-[A-Z]+|TRD)-\d+) \| ([A-Za-z (). -]+?) \| (.*) \|$", re.M)
 
 
 def _requirement_ids() -> set[str]:

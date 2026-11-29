@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Continuous integration (TEST_STRATEGY §8; TRD-021, TRD-023, TRD-024, TRD-237; OD-24, OD-31, OD-32).
-# Status: written in Milestone 15. Not yet executed on GitHub: no remote repository is connected in this
-# workspace. Each job is listed in docs/MILESTONE_15_RECORD.md with its verification status.
+# Runs on GitHub on every push and pull request. Jobs: tests on three operating systems and three Python
+# versions, lint and strict type check, dependency audit, build with an artifact check, installation of the
+# built wheel on each operating system, the example workflow commands against the synthetic quick start,
+# the DCO check (pull requests only), and the gitleaks secret scan.
 name: ci
 
 on:
@@ -63,7 +65,7 @@ jobs:
         run: uv run --locked pip-audit
 
   build:
-    name: build and check artifacts (TST-E2E-004, TST-E2E-005)
+    name: build and check artifacts (TST-E2E-005)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -74,11 +76,62 @@ jobs:
         run: uv build --out-dir dist
       - name: Check artifact contents
         run: uv run --locked python scripts/check_artifacts.py dist
-      - name: Install the wheel into a clean environment and run it
+      - name: Upload the built artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  install-check:
+    name: install the wheel on ${{ matrix.os }} (TST-E2E-004)
+    needs: build
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.6"
+      - name: Download the built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Run the installed command in an isolated environment
+        shell: bash
         run: |
-          uv venv /tmp/clean
-          uv pip install --python /tmp/clean/bin/python dist/*.whl
-          /tmp/clean/bin/evalforge --version
+          WHEEL=$(ls dist/*.whl)
+          uvx --from "$WHEEL" evalforge --version
+
+  example-workflow:
+    name: example workflow commands (TST-E2E-003)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.6"
+      - name: Install locked environment
+        run: uv sync --locked --python 3.12
+      - name: Copy the synthetic quick start, so the repository is not written to
+        run: cp -r examples/quickstart "$RUNNER_TEMP/quickstart"
+      - name: Run the configured evaluation (same command as examples/github-actions)
+        working-directory: ${{ runner.temp }}/quickstart
+        run: uv run --project "$GITHUB_WORKSPACE" evalforge run --config evalforge.toml --format json --fail-on error > run.json
+      - name: Keep summaries only (same steps as examples/github-actions)
+        working-directory: ${{ runner.temp }}/quickstart
+        run: |
+          mkdir -p summaries
+          RUN_ID=$(python3 -c "import json; print(json.load(open('run.json'))['run_id'])")
+          cp ".evalforge/runs/${RUN_ID}/summary.json" "summaries/${RUN_ID}-summary.json"
+          cp ".evalforge/runs/${RUN_ID}/manifest.json" "summaries/${RUN_ID}-manifest.json"
+      - name: Check that no case content was uploaded
+        working-directory: ${{ runner.temp }}/quickstart
+        run: |
+          test -n "$(ls summaries/*-summary.json)"
+          ! ls summaries | grep -q "cases"
 
   dco:
     name: Developer Certificate of Origin (OD-31, OD-32)

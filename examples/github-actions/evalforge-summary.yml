@@ -5,7 +5,8 @@
 # Case inputs and outputs (cases.jsonl) are never uploaded. Review what your runs store before you enable this
 # in a project with sensitive data (io_mode = "none" or "hashes" stores less).
 #
-# Status: an example. Not run by this repository. The action versions below were not re-checked for this file.
+# Status: the install command was run from the repository (uvx --from git+...), and the run steps are executed by
+# the example-workflow job in .github/workflows/ci.yml. Pinned to commit 05a6f31: update the commit when you upgrade.
 name: evalforge
 
 on:
@@ -23,7 +24,7 @@ jobs:
         with:
           version: "0.13.6"
       - name: Install EvalForge from a pinned source
-        run: uv tool install --from "regressionforge @ git+https://github.com/OWNER/REPO@COMMIT_SHA" evalforge
+        run: uv tool install --from "regressionforge @ git+https://github.com/ronith012/evalforge@05a6f31790991d62f1842a363a34a7db5d4dbb95" evalforge
       - name: Run the configured evaluation
         run: evalforge run --config evalforge.toml --format json --fail-on error > run.json
       - name: Keep summaries only

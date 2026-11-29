@@ -8,6 +8,7 @@ reads these names, so the register cannot claim a test that does not exist.
 
 from __future__ import annotations
 
+import json
 import time
 from pathlib import Path
 
@@ -31,8 +32,10 @@ from evalforge.errors import (
     TargetLoadError,
 )
 from evalforge.evaluators.builtin import ExactMatch
-from evalforge.models import Case
+from evalforge.models import Case, ErrorObject
 from evalforge.objects import Suite
+from evalforge.status import RunStatus
+from evalforge.store import StorageWriter
 from evalforge.targets import Target, from_callable, invoke_target
 
 SRC = Path(evalforge.__file__).parent
@@ -217,3 +220,55 @@ def _run_quietly(project: Project, capsys: pytest.CaptureFixture[str]) -> tuple[
     code = cli.main(["run", "--config", str(project.config), "--format", "json"])
     captured = capsys.readouterr()
     return code, captured.out, captured.err
+
+
+# Line endings, console script, help, and flushing (TRD-004, TRD-013, TRD-102, TRD-160) ------------
+
+
+def test_output_files_use_lf_line_endings(
+    project: Project, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # TRD-004: stored files use LF on every platform; the terminal layer handles platform newlines.
+    code, out, _ = _run_quietly(project, capsys)
+    assert code == 0
+    run_dir = Path(json.loads(out)["stored"])
+    for name in ("cases.jsonl", "summary.json", "manifest.json"):
+        assert b"\r" not in (run_dir / name).read_bytes(), name
+
+
+def test_console_script_is_declared_for_the_evalforge_command() -> None:  # TRD-013
+    from importlib.metadata import entry_points
+
+    scripts = [item for item in entry_points(group="console_scripts") if item.name == "evalforge"]
+    assert len(scripts) == 1
+    assert scripts[0].value == "evalforge.cli:main"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["config", "validate"],
+        ["dataset", "validate"],
+        ["run"],
+        ["inspect"],
+        ["compare"],
+        ["report", "export"],
+    ],
+)
+def test_every_command_accepts_help(command: list[str], capsys: pytest.CaptureFixture[str]) -> None:
+    # TRD-160 and TST-CLI-001: --help prints usage and exits 0.
+    assert cli.main([*command, "--help"]) == 0
+    assert "usage:" in capsys.readouterr().out
+
+
+def test_cases_are_flushed_as_each_case_completes(tmp_path: Path) -> None:  # TRD-102
+    # Imported from the store tests: they build a valid context and outcome.
+    from test_store import _context, _outcome
+
+    context = _context(tmp_path)
+    outcome = _outcome(context)
+    writer = StorageWriter(tmp_path / "runs", outcome.run_id, context)
+    writer.append(outcome.cases[0])
+    on_disk = (writer.run_dir / "cases.jsonl").read_bytes()
+    assert on_disk.endswith(b"\n") and on_disk.count(b"\n") == 1
+    writer.abort(RunStatus.ABORTED, ErrorObject(type_name="Interrupted", message="test stop"))

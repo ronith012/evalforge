@@ -10,12 +10,12 @@ Requirements: 224. Cited by a test file: 34. Listed below: 190.
 
 | Status | Count | Meaning |
 |---|---|---|
-| Verified | 121 | A named test checks the requirement. The test passes locally. |
+| Verified | 126 | A named test checks the requirement. The test passes locally. |
 | Verified (CI) | 2 | The CI workflow runs the check on every push; the rule is verified by the CI run, not by one named test. |
 | Partly | 15 | Some of the requirement is tested. The row says what is not. |
-| Open | 10 | Not verified. No test exists. Each needs a test or an owner decision before release. |
+| Open | 2 | Not verified. No test exists. Each needs a test or an owner decision before release. |
 | Deferred | 14 | Belongs to a later milestone (CI, packaging, release, or gate G-2). Not claimed as done. |
-| Documented | 9 | Verified by a document or review, not by a test. |
+| Documented | 12 | Verified by a document or review, not by a test. |
 | Not in MVP | 7 | Post-MVP feature. Not built. |
 | Non-goal | 10 | Stated as out of scope. No test is required. |
 | Not applicable | 2 | Nothing in the MVP falls under the requirement. |
@@ -65,10 +65,10 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | PRD-NF-003 | Verified | test_dataset_strings_are_never_executed |
 | PRD-NF-004 | Verified (CI) | ci.yml runs the test job on ubuntu-latest, macos-latest and windows-latest for Python 3.11, 3.12 and 3.13. Run 05a6f31 passed all nine combinations. |
 | PRD-NF-005 | Partly | test_python_versions_match_approved_support checks the declared range. Tests pass locally on 3.11, 3.12 and 3.13; CI is Milestone 15. |
-| PRD-NF-007 | Open | Partly measured (TRD-220 and TRD-221). TRD-222 and TRD-223 are not measured. |
+| PRD-NF-007 | Documented | docs/PERFORMANCE_MEASUREMENT.md: TRD-220, TRD-221 and TRD-222 measured. TRD-223 is open. |
 | PRD-NF-008 | Partly | test_case_result_accepts_a_consistent_record. Run ID and dataset hash in each stored case are not checked by a dedicated test. |
 | PRD-NF-009 | Verified | test_unsupported_schema_major_is_refused; test_newer_minor_version_is_accepted |
-| PRD-NF-011 | Open | No logging is implemented (TRD-190 to TRD-194 are open). |
+| PRD-NF-011 | Verified | test_logs_never_contain_case_content; test_default_output_has_no_lifecycle_lines |
 | PRD-NF-012 | Deferred | Licence and notice checks in built artifacts are Milestone 15 and 16 (TST-E2E-005). |
 | PRD-NF-014 | Verified | test_io_hashes_stores_no_content; test_io_none_stores_neither_content_nor_io_hashes |
 | PRD-NF-015 | Verified | test_integrity_scope_table_matches_the_manifest_hash_fields |
@@ -175,7 +175,7 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | TRD-143 | Verified | test_latency_ratio_above_the_maximum_is_a_finding; test_latency_check_is_skipped_when_the_baseline_p95_is_missing_or_zero |
 | TRD-150 | Verified | test_footer_appears_exactly_once |
 | TRD-151 | Partly | Interval and sample size are reported (test_summary_pass_rate_and_interval_match_the_counts). The threshold guidance is documentation. |
-| TRD-160 | Partly | test_every_command_accepts_help. --no-color is not implemented. |
+| TRD-160 | Verified | test_every_command_accepts_help; test_every_command_accepts_the_verbosity_flags |
 | TRD-163 | Verified | test_control_and_bidi_characters_are_shown_as_escapes; test_terminal_output_has_no_raw_escape_or_bidi_characters |
 | TRD-164 | Partly | test_config_validate_json_failure_is_one_json_document; diagnostics on stderr are not tested for every command. |
 | TRD-165 | Verified | test_no_command_is_a_usage_error |
@@ -186,11 +186,11 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | TRD-181 | Verified | test_missing_schema_version_is_an_error |
 | TRD-185 | Verified | test_configuration_snapshot_uses_portable_paths; test_configuration_secret_values_become_redacted_and_are_counted |
 | TRD-186 | Verified | test_invalid_io_mode_is_rejected; test_redaction_disabled_is_recorded_in_the_manifest |
-| TRD-190 | Open | Logging is not implemented. |
-| TRD-191 | Open | Logging is not implemented. |
-| TRD-192 | Open | Logging is not implemented. No case content appears in any output other than the requested one (test_progress_on_stderr_never_shows_case_inputs). |
-| TRD-193 | Open | Logging is not implemented. |
-| TRD-194 | Open | Logging is not implemented. |
+| TRD-190 | Verified | test_library_is_silent_until_logging_is_configured |
+| TRD-191 | Partly | test_flags_map_to_levels checks the levels. Which message is logged at which level is not tested one by one. |
+| TRD-192 | Verified | test_logs_never_contain_case_content |
+| TRD-193 | Verified | test_traceback_is_logged_at_debug_only |
+| TRD-194 | Documented | No case content is logged, so no log text needs redaction (TRD-192). See src/evalforge/log.py. |
 | TRD-203 | Verified | test_disk_full_during_append_finalises_the_run_as_failed; test_crash_leaves_the_manifest_running_and_is_reported_incomplete |
 | TRD-210 | Verified | test_yaml_tags_and_pickle_like_text_load_as_plain_strings |
 | TRD-211 | Verified | test_file_size_at_the_limit_is_accepted_and_one_byte_over_is_rejected; test_nesting_beyond_the_limit_is_rejected |
@@ -202,8 +202,8 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | TRD-219 | Verified | test_built_in_messages_never_echo_case_content |
 | TRD-220 | Documented | docs/PERFORMANCE_MEASUREMENT.md: 10,000 cases validated in 0.10 s (one local run; target under 10 s). |
 | TRD-221 | Documented | docs/PERFORMANCE_MEASUREMENT.md: exact match on a 10 KiB output takes 0.033 ms per case (target under 1 ms). |
-| TRD-222 | Open | Performance target not measured. |
-| TRD-223 | Open | Memory budget not measured; the dataset streams line by line in the reader. |
+| TRD-222 | Documented | docs/PERFORMANCE_MEASUREMENT.md: 0.033 ms per stored case (target under 5 ms). |
+| TRD-223 | Open | Measured: a 49 MiB file loads in 2.3 s and raises peak memory by about 304 MiB. The loader does not stream, and no budget is set. See docs/PERFORMANCE_MEASUREMENT.md. |
 | TRD-230 | Verified | test_builtin_fingerprint_is_stable_and_parameter_sensitive; test_rule_length_bounds_are_inclusive |
 | TRD-231 | Verified | test_quick_start_from_a_clean_environment; test_seeded_regression_pair_produces_the_expected_findings |
 | TRD-232 | Verified | test_quick_start_from_a_clean_environment |

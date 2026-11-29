@@ -20,6 +20,7 @@ from typing import Final
 from evalforge import api
 from evalforge._version import __version__
 from evalforge.errors import ERROR_CODES, ErrorInfo, EvalForgeError
+from evalforge.log import configure_cli
 from evalforge.models import CaseResult
 from evalforge.reporting.comparison_text import render_comparison
 from evalforge.reporting.json_report import report_bytes
@@ -280,12 +281,24 @@ def build_parser() -> argparse.ArgumentParser:
     # Options shared by several commands. Options are accepted after the command name.
     fmt = argparse.ArgumentParser(add_help=False)
     fmt.add_argument("--format", choices=("text", "json"), default="text")
+    verbosity = argparse.ArgumentParser(add_help=False)
+    verbosity.add_argument(
+        "-v",
+        "--verbose",
+        action="count",
+        default=0,
+        help="more log output (-vv for per-case lines)",
+    )
+    verbosity.add_argument("-q", "--quiet", action="store_true", help="show errors only")
+    verbosity.add_argument(
+        "--no-color", action="store_true", help="accepted; output is never coloured"
+    )
     run_root = argparse.ArgumentParser(add_help=False)
     run_root.add_argument("--run-root", metavar="PATH", default=None)
 
     config = commands.add_parser("config", help="configuration commands")
     config_commands = config.add_subparsers(dest="subcommand", required=True, metavar="ACTION")
-    config_validate = config_commands.add_parser("validate", parents=[fmt])
+    config_validate = config_commands.add_parser("validate", parents=[fmt, verbosity])
     config_validate.add_argument("config", nargs="?", default=api.DEFAULT_CONFIG_NAME)
     config_validate.add_argument("--check-imports", action="store_true")
     config_validate.add_argument("--check-dataset", action="store_true")
@@ -293,11 +306,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     dataset = commands.add_parser("dataset", help="dataset commands")
     dataset_commands = dataset.add_subparsers(dest="subcommand", required=True, metavar="ACTION")
-    dataset_validate = dataset_commands.add_parser("validate", parents=[fmt])
+    dataset_validate = dataset_commands.add_parser("validate", parents=[fmt, verbosity])
     dataset_validate.add_argument("path", metavar="PATH")
     dataset_validate.set_defaults(handler=_dataset_validate, command_path="dataset validate")
 
-    run = commands.add_parser("run", parents=[fmt, run_root], help="run the configured target")
+    run = commands.add_parser(
+        "run", parents=[fmt, run_root, verbosity], help="run the configured target"
+    )
     run.add_argument("--config", default=api.DEFAULT_CONFIG_NAME, metavar="CONFIG")
     run.add_argument("--out", metavar="RUN_ROOT", default=None)
     run.add_argument("--case", action="append", metavar="ID", default=None)
@@ -308,7 +323,9 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--fail-on", metavar="STATUS[,STATUS...]", default=None)
     run.set_defaults(handler=_run, command_path="run")
 
-    inspect = commands.add_parser("inspect", parents=[fmt, run_root], help="show a stored run")
+    inspect = commands.add_parser(
+        "inspect", parents=[fmt, run_root, verbosity], help="show a stored run"
+    )
     inspect.add_argument("run", metavar="RUN")
     inspect.add_argument("--case", metavar="ID", default=None)
     inspect.add_argument("--status", metavar="STATUS", default=None)
@@ -316,7 +333,9 @@ def build_parser() -> argparse.ArgumentParser:
     inspect.add_argument("--show-io", action="store_true")
     inspect.set_defaults(handler=_inspect, command_path="inspect")
 
-    compare = commands.add_parser("compare", parents=[fmt, run_root], help="compare two runs")
+    compare = commands.add_parser(
+        "compare", parents=[fmt, run_root, verbosity], help="compare two runs"
+    )
     compare.add_argument("baseline", metavar="BASELINE")
     compare.add_argument("candidate", metavar="CANDIDATE")
     compare.add_argument("--config", metavar="CONFIG", default=None)
@@ -328,7 +347,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     report = commands.add_parser("report", help="report commands")
     report_commands = report.add_subparsers(dest="subcommand", required=True, metavar="ACTION")
-    export = report_commands.add_parser("export", parents=[run_root])
+    export = report_commands.add_parser("export", parents=[run_root, verbosity])
     export.add_argument("source", metavar="SOURCE")
     export.add_argument("--out", metavar="PATH", required=True)
     export.add_argument("--format", choices=("json", "text"), default="json")
@@ -342,6 +361,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     try:
         args = parser.parse_args(argv)
+        configure_cli(args.verbose, args.quiet)
     except SystemExit as exc:
         return exc.code if isinstance(exc.code, int) else EXIT_INFRASTRUCTURE
     fmt = str(getattr(args, "format", "text"))

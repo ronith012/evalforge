@@ -29,6 +29,7 @@ from evalforge.canon import JSONValue, canonical_sha256
 from evalforge.datasets import Dataset
 from evalforge.errors import EvalForgeError
 from evalforge.evaluators.base import Evaluator, apply_evaluator, make_result
+from evalforge.log import get_logger
 from evalforge.models import (
     ABSENT,
     Case,
@@ -40,6 +41,8 @@ from evalforge.models import (
 )
 from evalforge.status import RunStatus, Status
 from evalforge.targets import TargetInvocation, TargetProtocol
+
+log = get_logger("runner")
 
 MAX_TIMEOUT_SECONDS: Final = 3600.0
 COUNTED_STATUSES: Final = (
@@ -265,6 +268,8 @@ def run_cases(
     _check_selection(dataset, opts)
     run_id = str(uuid.uuid4())
     cases = dataset.cases
+    selected = sum(1 for case in cases if _selected(case, opts))
+    log.info("run %s started: %d of %d cases selected", run_id, selected, len(cases))
     results: list[CaseResult] = []
     timed_out: list[timeouts.Worker] = []
     status = RunStatus.COMPLETED
@@ -277,6 +282,7 @@ def run_cases(
         try:
             result, interrupted = _execute(run_id, case, target, evaluators, opts, timed_out)
             results.append(result)
+            _log_case(run_id, result)
             if on_case is not None:
                 on_case(result)
             if interrupted:
@@ -291,6 +297,9 @@ def run_cases(
                 type_name=type(exc).__name__,
                 message=f"unexpected {type(exc).__name__}; no further detail is recorded",
             )
+            # A traceback can show case content in its source lines, so it is logged at DEBUG only.
+            log.error("run %s failed: unexpected %s", run_id, type(exc).__name__)
+            log.debug("run %s traceback", run_id, exc_info=True)
             break
 
     # After an interruption or an engine fault, every remaining case is recorded (TRD-103).
@@ -299,6 +308,14 @@ def run_cases(
             _not_run(run_id, case) if not _selected(case, opts) else _not_executed(run_id, case)
         )
     threads_alive = sum(1 for worker in timed_out if worker.thread.is_alive())
+    if status is RunStatus.ABORTED:
+        log.warning("run %s was interrupted; remaining cases are recorded as NOT_EXECUTED", run_id)
+    if threads_alive:
+        log.warning(
+            "run %s: %d timed-out target thread(s) may still be running", run_id, threads_alive
+        )
+    not_executed = sum(1 for item in results if item.status_reason == "NOT_EXECUTED")
+    log.info("run %s finished: %s, %d not executed", run_id, status.value, not_executed)
     return RunOutcome(
         run_id=run_id,
         status=status,
@@ -306,6 +323,19 @@ def run_cases(
         not_executed=sum(1 for item in results if item.status_reason == "NOT_EXECUTED"),
         threads_possibly_running=threads_alive,
         error=error,
+    )
+
+
+def _log_case(run_id: str, result: CaseResult) -> None:
+    """One DEBUG line per case: its ID, status, and timing. Never its content (TRD-192)."""
+    if result.target.error_code == "TARGET_TIMEOUT":
+        log.warning("run %s: case %s timed out", run_id, result.case_id)
+    log.debug(
+        "run %s: case %s %s in %.1f ms",
+        run_id,
+        result.case_id,
+        result.status.value,
+        result.target.duration_ms,
     )
 
 

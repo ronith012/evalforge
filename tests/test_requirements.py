@@ -272,3 +272,39 @@ def test_cases_are_flushed_as_each_case_completes(tmp_path: Path) -> None:  # TR
     on_disk = (writer.run_dir / "cases.jsonl").read_bytes()
     assert on_disk.endswith(b"\n") and on_disk.count(b"\n") == 1
     writer.abort(RunStatus.ABORTED, ErrorObject(type_name="Interrupted", message="test stop"))
+
+
+def test_console_launch_finds_the_target_next_to_the_configuration(
+    project: Project, tmp_path_factory: pytest.TempPathFactory
+) -> None:  # TRD-184; regression for the console script's import path
+    # Run the way the console script does: isolated mode (-I), no current directory on sys.path,
+    # launched from another directory. The target module sits next to evalforge.toml.
+    import subprocess
+    import sys
+
+    launcher = tmp_path_factory.mktemp("launcher")
+    src = Path(__file__).resolve().parent.parent / "src"
+    script = launcher / "launch.py"
+    script.write_text(
+        f"import sys\nsys.path.insert(0, {str(src)!r})\n"
+        "from evalforge.cli import main\nraise SystemExit(main(sys.argv[1:]))\n",
+        encoding="utf-8",
+    )
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            str(script),
+            "run",
+            "--config",
+            str(project.config),
+            "--format",
+            "json",
+        ],
+        cwd=project.root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout
+    assert '"status": "COMPLETED"' in result.stdout

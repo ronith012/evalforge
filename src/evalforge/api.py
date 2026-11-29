@@ -14,7 +14,9 @@ where they apply.
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Iterable, Mapping, Sequence
+import sys
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final, cast
@@ -49,6 +51,29 @@ RUN_ID_MIN_PREFIX: Final = 8
 INSPECT_LIMIT_MAX: Final = 1000
 INSPECT_LIMIT_DEFAULT: Final = 50
 COMPARISON_KEYS: Final = frozenset({"schema_version", "baseline", "candidate", "cases", "findings"})
+
+
+@contextmanager
+def _config_dir_importable(config_dir: Path) -> Iterator[None]:
+    """Make the configuration's directory importable while its references are resolved.
+
+    ``module:attribute`` references are resolved next to the configuration file. The ``evalforge``
+    console script does not put the current directory on the import path, so without this the target
+    in the same folder cannot be found. The entry is removed again afterwards.
+    """
+    entry = str(config_dir)
+    added = entry not in sys.path
+    if added:
+        sys.path.insert(0, entry)
+    try:
+        yield
+    finally:
+        if added and entry in sys.path:
+            sys.path.remove(entry)
+
+
+def _config_base(config: EvalForgeConfig, config_path: Path) -> Path:
+    return config.config_dir if config.config_dir is not None else config_path.parent
 
 
 def dataset_path_for(config: EvalForgeConfig, config_path: Path) -> Path:
@@ -108,8 +133,9 @@ def validate_config(
         "dataset_checked": check_dataset,
     }
     if check_imports:
-        resolve_target(config.target.callable_ref, name=config.target.name)
-        build_evaluators(config.evaluators)
+        with _config_dir_importable(_config_base(config, config_path)):
+            resolve_target(config.target.callable_ref, name=config.target.name)
+            build_evaluators(config.evaluators)
     if check_dataset:
         document["dataset"] = dataset_document(load_dataset(dataset_path_for(config, config_path)))
     return document
@@ -172,8 +198,9 @@ def run_configured(
     path = Path(config_path)
     config = load_config_file(path)
     dataset = load_dataset(dataset_path_for(config, path))
-    target = resolve_target(config.target.callable_ref, name=config.target.name)
-    evaluators = build_evaluators(config.evaluators)
+    with _config_dir_importable(_config_base(config, path)):
+        target = resolve_target(config.target.callable_ref, name=config.target.name)
+        evaluators = build_evaluators(config.evaluators)
 
     try:
         options = RunOptions(

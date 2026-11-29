@@ -22,6 +22,11 @@ Version numbers follow the policy in TRD-240 once a release is approved.
 - Packaging checks, a CI workflow with audit, build, DCO, and secret-scan jobs, and synthetic examples
   (Milestone 15).
 
+### Fixed
+
+- The `evalforge` command now finds a target or custom evaluator in the configuration's directory. Before, the console script could not import it.
+- A case the run stopped before reaching is recorded as `NOT_EXECUTED` (TRD-103). Before, it was not recorded.
+
 ### Changed
 
 - `run_cases` takes an optional progress callback and honours a per-target timeout.

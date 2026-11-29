@@ -17,6 +17,7 @@ evalforge [--version] COMMAND
 - Options are accepted **after** the command name, for example `evalforge run --format json`. Placing
   `--format` before the command is an error (argparse exit 2).
 - Not implemented yet: `--quiet`, `--verbose`, `--no-color`. No output is coloured.
+- `module:attribute` references (the target and custom evaluators) are resolved with the configuration file's directory on the import path, so a target next to `evalforge.toml` is found from any working directory.
 
 ## Exit codes
 

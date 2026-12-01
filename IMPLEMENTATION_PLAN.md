@@ -1,8 +1,9 @@
 # EvalForge — Implementation Plan
 
-Status: **Proposed — awaiting approval. No milestone has started.** Nothing in this
-plan authorises implementation before the specifications are approved (CLAUDE.md,
-"Development workflow").
+Status (updated 2026-12-01): **Milestones 1 to 11 and 13 to 15 are complete; Milestone 12 is deferred
+(OD-05); Milestone 16 is stopped at the owner decision request.** The current state is in §4a and in
+[docs/PRODUCT_STATUS_REPORT.md](docs/PRODUCT_STATUS_REPORT.md). The original approval rule still applies: nothing
+in this plan authorises implementation before the specifications are approved (CLAUDE.md, "Development workflow").
 
 Requirements: [PRD](docs/PRD.md), [TRD](docs/TRD.md). Tests: [TEST_STRATEGY](docs/TEST_STRATEGY.md).
 
@@ -332,12 +333,22 @@ the milestone's completion record before the next milestone starts.
 | M9 Run comparison | Complete | Approved 2026-10-30: OD-13 and OD-28 confirmed | docs/MILESTONE_9_RECORD.md | Yes (6ba80b8, merged into main) |
 | M10 Regression detection | Complete | Approved 2026-10-30: OD-08 defaults confirmed | docs/MILESTONE_10_RECORD.md | Yes (6ba80b8, merged into main) |
 | M11 CLI and Python API | Complete | Approved 2026-10-30: OD-25 and OD-26 confirmed; deferred items built (progress lines, object API, comparison text export) | docs/MILESTONE_11_RECORD.md | Yes (6ba80b8, merged into main) |
-| M13 Security hardening | Complete (local) | Verification matrix, static and network checks, regex guard, audit run (pip-audit, no known vulnerabilities). Secret scan (gitleaks) not run: download blocked; pending owner permission. Residual risks presented, not accepted. | docs/MILESTONE_13_RECORD.md | No |
+| M13 Security hardening | Complete (local) | Verification matrix, static and network checks, regex guard, audit run (pip-audit, no known vulnerabilities). Secret scan (gitleaks v8.30.1, SHA256-verified) now runs in CI and passes (run on 519e863). Residual risks RR-01 to RR-08 presented, not accepted. | docs/MILESTONE_13_RECORD.md | Yes (6ba80b8, merged into main) |
 | M14 Integration and end-to-end tests | Complete | Quick start, seeded regression pair, traceability register, documentation checks, reason-code coverage (TST-DOC-006), example-workflow commands in CI (TST-E2E-003) | docs/MILESTONE_14_RECORD.md | Yes (6ba80b8, merged into main) |
 | M15 Packaging and documentation | Complete; CI runs on GitHub and passes (05a6f31); wheel installs on Linux, macOS and Windows in CI | Docs, CI workflow (test, lint, audit, build, install-check, example-workflow, dco, secret-scan), governance files, DCO and artifact scripts | docs/MILESTONE_15_RECORD.md | Yes (05a6f31) |
 | M16 Release readiness | Stopped for approval | Checklist, risks, and decision request written. Not published. Gate G-2 and OD-01 remain open. | docs/MILESTONE_16_RECORD.md | No |
+| Logging and verbosity (TRD-190 to TRD-194) | Complete; added outside the planned sequence at the owner's request | Logger hierarchy, NullHandler, `-v`, `-vv`, `-q`, `--no-color` on every command; level tests in `tests/test_log_levels.py` | none (covered by §4b) | Yes (77b709b, merged via PR #1) |
 
-Test status at M4 approval: 194 tests pass on Python 3.11, 3.12, and 3.13 (macOS). Lint and strict type checks pass.
+Test status: 582 tests pass locally on macOS (working tree, 2026-12-01). The most recent CI run on `main` (519e863) passed every job except the DCO check on PR #1, which was merged anyway (see §4b). Lint and strict type checks pass locally.
+
+### 4b. Status update, 2026-12-01
+
+- **Logging was added outside the plan.** TRD-190 to TRD-194 were not a planned milestone. The change is small (one module, one CLI option group, tests), but it adds new CLI behaviour (`-v`, `-q`, `--no-color`) that no approved milestone specified. It is recorded here so the sequence stays traceable (CLAUDE.md: scope changes are explained). The owner should confirm it is accepted.
+- **PR #1 merged with a failing DCO check.** The commits on the branch lack `Signed-off-by` lines. The owner said to merge as is. The DCO policy for existing commits (OD-32) is still open.
+- **Traceability register** (`docs/TRACEABILITY.md`, 190 rows): Verified 134, Verified (CI) 2, Partly 7, Open 2, Deferred 14, Documented 12, Not in MVP 7, Non-goal 10, Not applicable 2. Eight rows moved from Partly to Verified with tests in `tests/test_partly_closed.py` and `tests/test_log_levels.py`. These are uncommitted.
+- **Remaining Partly rows:** PRD-F-030, PRD-NF-005, TRD-001, TRD-081, TRD-117, TRD-151, TRD-235.
+- **Distribution name:** `regressionforge` is proposed (OPEN_DECISIONS §7). Import name and command remain `evalforge`. Gate G-2 (trademark and other indexes) is not run, so publication stays blocked.
+- **Milestone 16** is still stopped at the owner decision list (see the status report, §5).
 
 ## 5. Milestone completion record (template)
 
@@ -371,7 +382,7 @@ omitted (CLAUDE.md, "Report exact test results").
 See [OPEN_DECISIONS](OPEN_DECISIONS.md).
 
 - **Approved:** OD-01 to OD-06, OD-15, OD-31 (final confirmation).
-- **Provisional:** OD-10 (package name). Usable for local scaffolding; publication is blocked until gate G-2.
+- **Proposed:** OD-10 (package name `regressionforge`, OPEN_DECISIONS §7). Publication is blocked until gate G-2 is recorded.
 - **Gates:** G-1 before installing any dependency; G-2 before any publication.
 - **Open before M5:** OD-07. **Before M7:** OD-11, OD-12, OD-21, OD-22, OD-27, OD-30. **Before M9:** OD-09, OD-13, OD-28. **Before M10:** OD-08.
 

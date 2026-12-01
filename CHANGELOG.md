@@ -22,6 +22,10 @@ Version numbers follow the policy in TRD-240 once a release is approved.
 - Packaging checks, a CI workflow with audit, build, DCO, and secret-scan jobs, and synthetic examples
   (Milestone 15).
 
+### Added (logging)
+
+- Logging under the `evalforge` logger (TRD-190 to TRD-194). The command line adds `-v`, `-vv`, `-q` and `--no-color` to every command.
+
 ### Fixed
 
 - The `evalforge` command now finds a target or custom evaluator in the configuration's directory. Before, the console script could not import it.

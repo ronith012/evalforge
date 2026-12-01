@@ -6,6 +6,8 @@ Pre-alpha. The public operations are listed below. Their behaviour and limits ar
 docs/API_DESIGN.md (the parts marked as deferred there are not implemented).
 """
 
+import logging as _logging
+
 from evalforge._version import __version__
 from evalforge.api import (
     ComparisonResult,
@@ -45,6 +47,9 @@ from evalforge.objects import (
 )
 from evalforge.status import RunStatus, Status
 from evalforge.targets import Target
+
+# The library stays silent unless the application configures logging (TRD-190).
+_logging.getLogger("evalforge").addHandler(_logging.NullHandler())
 
 __all__ = [
     "Case",

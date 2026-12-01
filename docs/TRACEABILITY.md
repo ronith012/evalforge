@@ -10,9 +10,9 @@ Requirements: 224. Cited by a test file: 34. Listed below: 190.
 
 | Status | Count | Meaning |
 |---|---|---|
-| Verified | 126 | A named test checks the requirement. The test passes locally. |
+| Verified | 134 | A named test checks the requirement. The test passes locally. |
 | Verified (CI) | 2 | The CI workflow runs the check on every push; the rule is verified by the CI run, not by one named test. |
-| Partly | 15 | Some of the requirement is tested. The row says what is not. |
+| Partly | 7 | Some of the requirement is tested. The row says what is not. |
 | Open | 2 | Not verified. No test exists. Each needs a test or an owner decision before release. |
 | Deferred | 14 | Belongs to a later milestone (CI, packaging, release, or gate G-2). Not claimed as done. |
 | Documented | 12 | Verified by a document or review, not by a test. |
@@ -38,7 +38,7 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | PRD-F-012 | Verified | test_rule_contains_missing_names_the_rule |
 | PRD-F-013 | Verified | test_latency_just_over_the_maximum_fails_with_details |
 | PRD-F-014 | Verified | test_custom_evaluator_loads_by_reference |
-| PRD-F-015 | Partly | test_complete_run_is_written_and_loads_with_integrity_ok; test_environment_metadata_is_minimal. The tool version is recorded; the full manifest field list is checked only partly. |
+| PRD-F-015 | Verified | test_manifest_records_the_required_run_fields; test_environment_metadata_is_minimal.
 | PRD-F-016 | Verified | test_status_aggregation_table |
 | PRD-F-017 | Verified | test_complete_run_is_written_and_loads_with_integrity_ok |
 | PRD-F-018 | Verified | test_one_failing_evaluator_does_not_hide_a_later_passing_one; test_exception_is_recorded_for_its_case_and_the_next_case_still_runs |
@@ -66,7 +66,7 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | PRD-NF-004 | Verified (CI) | ci.yml runs the test job on ubuntu-latest, macos-latest and windows-latest for Python 3.11, 3.12 and 3.13. Run 05a6f31 passed all nine combinations. |
 | PRD-NF-005 | Partly | test_python_versions_match_approved_support checks the declared range. Tests pass locally on 3.11, 3.12 and 3.13; CI is Milestone 15. |
 | PRD-NF-007 | Documented | docs/PERFORMANCE_MEASUREMENT.md: TRD-220, TRD-221 and TRD-222 measured. TRD-223 is open. |
-| PRD-NF-008 | Partly | test_case_result_accepts_a_consistent_record. Run ID and dataset hash in each stored case are not checked by a dedicated test. |
+| PRD-NF-008 | Verified | test_stored_case_records_carry_run_and_case_identity; test_case_result_accepts_a_consistent_record.
 | PRD-NF-009 | Verified | test_unsupported_schema_major_is_refused; test_newer_minor_version_is_accepted |
 | PRD-NF-011 | Verified | test_logs_never_contain_case_content; test_default_output_has_no_lifecycle_lines |
 | PRD-NF-012 | Deferred | Licence and notice checks in built artifacts are Milestone 15 and 16 (TST-E2E-005). |
@@ -138,7 +138,7 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | TRD-072 | Documented | Wording in PROCESS_ISOLATION_REASSESSMENT §1 and runner docstrings. |
 | TRD-073 | Documented | RR-02 in RESIDUAL_RISK_ACCEPTANCE; PROCESS_ISOLATION_REASSESSMENT §2. |
 | TRD-074 | Documented | PROCESS_ISOLATION_REASSESSMENT (written decision, Milestone 13). |
-| TRD-075 | Partly | test_timed_out_thread_is_counted_as_possibly_running checks the counter. The warning in the terminal summary is not tested. |
+| TRD-075 | Verified | test_summary_warns_about_timed_out_threads_still_running; test_timed_out_thread_is_counted_as_possibly_running.
 | TRD-076 | Documented | SECURITY §10.1; RR-01. |
 | TRD-080 | Verified | test_missing_expected_is_skipped_and_evaluate_is_not_called; test_registry_builds_a_custom_evaluator_from_configuration |
 | TRD-081 | Partly | test_custom_mutation_does_not_change_the_stored_output. Purity of evaluators is not enforced. |
@@ -166,7 +166,7 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | TRD-121 | Verified | test_second_writer_on_a_locked_run_directory_fails |
 | TRD-122 | Verified | test_stale_lock_is_reported_and_blocks_a_second_writer |
 | TRD-130 | Verified | test_incomplete_run_is_refused |
-| TRD-131 | Partly | The reader rejects unsupported majors (test_unsupported_schema_major_is_refused) before a comparison. No comparison-level test. |
+| TRD-131 | Verified | test_comparison_refuses_a_run_with_an_unsupported_schema_major; test_unsupported_schema_major_is_refused.
 | TRD-132 | Verified | test_changed_dataset_is_refused_by_default; test_allowed_dataset_change_is_an_override_with_a_warning |
 | TRD-133 | Verified | test_changed_evaluator_definitions_are_refused_by_default; test_allowed_evaluator_change_is_an_override |
 | TRD-135 | Verified | test_every_refusal_is_listed_not_only_the_first |
@@ -177,7 +177,7 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | TRD-151 | Partly | Interval and sample size are reported (test_summary_pass_rate_and_interval_match_the_counts). The threshold guidance is documentation. |
 | TRD-160 | Verified | test_every_command_accepts_help; test_every_command_accepts_the_verbosity_flags |
 | TRD-163 | Verified | test_control_and_bidi_characters_are_shown_as_escapes; test_terminal_output_has_no_raw_escape_or_bidi_characters |
-| TRD-164 | Partly | test_config_validate_json_failure_is_one_json_document; diagnostics on stderr are not tested for every command. |
+| TRD-164 | Verified | test_json_failures_print_one_json_document_on_stdout; test_config_validate_json_failure_is_one_json_document.
 | TRD-165 | Verified | test_no_command_is_a_usage_error |
 | TRD-170 | Verified | test_package_exports_the_public_operations |
 | TRD-172 | Verified | test_case_metadata_is_read_only |
@@ -187,7 +187,7 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | TRD-185 | Verified | test_configuration_snapshot_uses_portable_paths; test_configuration_secret_values_become_redacted_and_are_counted |
 | TRD-186 | Verified | test_invalid_io_mode_is_rejected; test_redaction_disabled_is_recorded_in_the_manifest |
 | TRD-190 | Verified | test_library_is_silent_until_logging_is_configured |
-| TRD-191 | Partly | test_flags_map_to_levels checks the levels. Which message is logged at which level is not tested one by one. |
+| TRD-191 | Verified | test_log_levels (lifecycle INFO, per-case DEBUG, timeout and thread WARNING, interruption WARNING, engine fault ERROR with DEBUG traceback).
 | TRD-192 | Verified | test_logs_never_contain_case_content |
 | TRD-193 | Verified | test_traceback_is_logged_at_debug_only |
 | TRD-194 | Documented | No case content is logged, so no log text needs redaction (TRD-192). See src/evalforge/log.py. |
@@ -197,8 +197,8 @@ Requirements already cited by a test file are not repeated here. Evidence lists 
 | TRD-213 | Verified | test_case_ids_with_traversal_are_rejected |
 | TRD-214 | Verified | test_symlinked_dataset_warns_and_is_read_only |
 | TRD-215 | Verified | test_quick_start_completes_with_sockets_disabled; test_core_source_has_no_network_modules |
-| TRD-217 | Partly | test_dataset_strings_are_never_executed shows datasets do not import. Custom evaluators and targets are loaded only by configuration or API (code review). |
-| TRD-218 | Partly | test_planted_secret_in_target_error_is_redacted_on_disk_but_not_in_memory; evaluator message redaction is not separately tested. |
+| TRD-217 | Verified | test_dataset_content_never_imports_a_module; test_dataset_strings_are_never_executed.
+| TRD-218 | Verified | test_evaluator_messages_are_redacted_before_storage; test_planted_secret_in_target_error_is_redacted_on_disk_but_not_in_memory.
 | TRD-219 | Verified | test_built_in_messages_never_echo_case_content |
 | TRD-220 | Documented | docs/PERFORMANCE_MEASUREMENT.md: 10,000 cases validated in 0.10 s (one local run; target under 10 s). |
 | TRD-221 | Documented | docs/PERFORMANCE_MEASUREMENT.md: exact match on a 10 KiB output takes 0.033 ms per case (target under 1 ms). |
